@@ -1,0 +1,25 @@
+apiVersion: policy.crd.chen9x1.com/v1
+kind: SchedulePolicy
+metadata:
+  labels:
+    app.kubernetes.io/name: schedulepolicy
+    app.kubernetes.io/managed-by: kustomize
+  name: schedulepolicy-sample
+spec:
+  # 目标 Deployment；namespace 缺省取 SchedulePolicy 所在命名空间
+  deploymentRef:
+    name: my-deployment
+    # namespace: my-namespace
+  # 每天 09:00 (Asia/Shanghai) 扩容：10 副本 + CPU 2 核 / 内存 4Gi
+  scaleUp:
+    cron: "0 9 * * *"
+    replicas: 10
+    resourceLimits:
+      cpu: "2"
+      memory: 4Gi
+  # 每天 21:00 (Asia/Shanghai) 缩容：回滚到扩容前的 revision
+  #（模板、副本数、更新策略整体还原，等价于 kubectl rollout undo）
+  scaleDown:
+    cron: "0 21 * * *"
+  # 时区（IANA 名称），缺省 UTC
+  timezone: Asia/Shanghai
